@@ -2,7 +2,8 @@
 
 Pop Flow geometry on the Braise palette. Builds the home page and one generic
 template per category — the content of each page lives in the data dicts below:
-  service  -> capofit, coaching, collectifs
+  service  -> coaching, collectifs
+  capofit  -> dedicated page
   gallery  -> galerie
   journal  -> blog (index)      article -> article (single post)
   contact  -> contact
@@ -18,7 +19,8 @@ IG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" h
 FB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3.1z"/></svg>'
 
 PAGES = [('d-sport', 'Accueil', 'var(--ember)'), ('coaching', 'Personal training', 'var(--ember)'),
-         ('collectifs', 'Cours collectifs', 'var(--ember)'), ('galerie', 'Galerie', 'var(--ember)'), ('blog', 'Journal', 'var(--ember)'), ('contact', 'Contact', 'var(--ember)')]
+         ('collectifs', 'Cours collectifs', 'var(--ember)'), ('capofit', 'Capofit', 'var(--ember)'),
+         ('galerie', 'Galerie', 'var(--ember)'), ('blog', 'Journal', 'var(--ember)'), ('contact', 'Contact', 'var(--ember)')]
 NAV = ['coaching', 'collectifs', 'galerie', 'blog']
 LABEL = dict((p, l) for p, l, c in PAGES)
 
@@ -102,21 +104,6 @@ def cta_button(c):
 
 
 # ---------------------------------------------------------------- shared blocks
-EVENT_CARD = f'''<div class="event">
-    <div class="shape shape--blue"></div>
-    <div>
-      <span class="tag tag--rot">Initiation gratuite</span>
-      <p class="event-date" style="margin-top:28px" data-split>Sam. 17 oct · 11h<br>(durée 1h)</p>
-      <p class="event-addr mono">Centre de fitness Babouk,<br>55 chemin Maxime Rivière,<br>Grand Bois, St Pierre</p>
-      <p class="event-pre mono">Pour public sportif · prérequis : être à l'aise avec les mouvements au poids du corps</p>
-    </div>
-    <div class="event-side">
-      <div><p class="mono t-blue">Compte à rebours</p><p class="event-cd" data-countdown="2026-10-17T11:00:00+04:00">J-10</p></div>
-      <div style="display:grid;gap:10px;justify-items:inherit"><a class="btn btn--ember btn--big" data-wa="Bonjour ! Je réserve ma place pour l'initiation Capofit du samedi 17 octobre." data-magnetic=".2">{WA} Réserver ma place</a><span class="mono">ou contact en MP</span></div>
-    </div>
-  </div>'''
-EVENT = '<section class="section"><div class="wrap">\n  ' + EVENT_CARD + '\n</div></section>\n'
-
 POSTS = [
     dict(cat='capoeira', catl='Capoeira', img='jump-coast', pos='48% 25%', meta='5 min', date='12.09', title='La ginga, ton meilleur cardio', text="Le balancement de base de la capoeira fait travailler tout le corps sans jamais s'arrêter."),
     dict(cat='fitness', catl='Fitness', img='star-a', pos='50% 40%', meta='4 min', date='28.08', title='Pompes : 5 variantes inspirées de la roda', text='Du negativa à la pompe tournée, renforce le haut du corps en mouvement.'),
@@ -166,52 +153,24 @@ def page_header(h):
 # ================================================================ HOME
 home = f'''
 <section class="hero" data-screen-label="Hero">
-  <figure class="hero-media"><img src="assets/img/jump-sky-duo.jpg" alt="" style="object-position:52% 30%"><video class="hero-video" autoplay muted loop playsinline preload="auto" poster="assets/img/jump-sky-duo.jpg"><source src="assets/video/d-sport-vid.webm" type="video/webm"><source src="assets/video/d-sport-vid-web.mp4" type="video/mp4"></video></figure>
+  <figure class="hero-media"><div class="hero-video-grid" aria-hidden="true">
+    <div class="hero-video-cell hero-video-cell--small hero-video-cell--disc"><img class="hero-poster hero-poster--warm" src="assets/video/capofit-hero-poster.jpg" alt="" fetchpriority="high"><canvas class="hero-video-mirror hero-video-mirror--warm" width="240" height="320"></canvas></div>
+    <div class="hero-video-cell hero-video-cell--medium hero-video-cell--disc"><img class="hero-poster hero-poster--cool" src="assets/video/capofit-hero-poster.jpg" alt="" decoding="async"><canvas class="hero-video-mirror hero-video-mirror--cool" width="240" height="320"></canvas></div>
+    <div class="hero-video-cell hero-video-cell--large hero-video-cell--pill hero-video-cell--source"><img class="hero-poster" src="assets/video/capofit-hero-poster.jpg" alt="" decoding="async"><video class="hero-video" data-fallback="frames" autoplay muted loop playsinline preload="auto" poster="assets/video/capofit-hero-poster.jpg"><source src="assets/video/capofit-hero-web-1080p.mp4" type="video/mp4"></video></div>
+  </div></figure>
   <div class="shape shape--blue s-disc"></div><div class="shape shape--ring s-ring"></div><div class="shape shape--ember s-dot"></div>
-  <a class="tag tag--rot hero-tag" href="#capofit" data-open-band>Initiation gratuite · 17 oct</a>
-  <h1 class="hero-title" data-split data-manual>Bouger fort,<br><span class="o">au poids<br>du corps.</span></h1>
-  <p class="hero-pres">Personal training et cours collectifs, fitness et conseils en nutrition. Un entraînement construit avant tout sur le poids du corps.</p>
+  <h1 class="hero-title" data-split data-manual>Bouger fort,<br><span class="o">forger votre corps.</span></h1>
+  <p class="hero-pres">Un entraînement pensé sur mesure selon vos besoins.</p>
   <div class="hero-meta mono"><span>Personal training</span><span>Cours collectifs</span><span>Fitness</span><span>Nutrition</span></div>
   <a class="hero-scroll mono" href="#journal"><span>Scroll</span><i></i></a>
 </section>
 
-<div class="mq" data-marquee="26" aria-hidden="true"><div class="mq-track"><span>Squats</span><i></i><span>Pompes</span><i></i><span>Gainage</span><i></i><span>Mobilité</span><i></i><span>Équilibre</span><i></i><span>Mountain climbers</span><i></i><span>Cardio</span><i></i><span>Nutrition</span><i></i></div></div>
+<div class="mq" data-marquee="26" aria-hidden="true"><div class="mq-track"><span>Squats</span><i></i><span>Fentes</span><i></i><span>Swing</span><i></i><span>Burpees</span><i></i><span>Rowing</span><i></i><span>Pompes</span><i></i><span>Dead bug</span><i></i><span>Curl</span><i></i></div></div>
 
 <section class="section" id="journal"><div class="wrap">
   <div class="sec-head"><h2 class="h2" data-split>Journal.</h2><a class="btn btn--ghost" href="blog.html" data-magnetic=".2">Tous les articles →</a></div>
   <div class="posts" data-stagger>{posts_html(3)}</div>
 </div></section>
-
-<section class="cfband" id="capofit" data-screen-label="Capofit — événement">
-  <figure class="cfband-bg" aria-hidden="true"><img src="assets/img/jump-coast-duo.jpg" alt="" style="object-position:48% 25%" loading="lazy"></figure>
-  <div class="cfband-head wrap" data-cursor="Découvrir">
-    <div class="cfband-top mono"><span class="tag tag--rot">À venir · Initiation gratuite</span><span class="cfband-when">Sam. 17 oct · 11h · Grand Bois, St Pierre</span><span class="cfband-cd" data-countdown="2026-10-17T11:00:00+04:00">J-10</span></div>
-    <p class="logo cfband-word" data-split="chars">CAPOFIT.</p>
-    <div class="cfband-row">
-      <p class="lead">Capoeira, fitness et préparation physique&nbsp;: un cours dynamique, musical et semi-chorégraphié.</p>
-      <button class="unfold" data-unfold aria-expanded="false" aria-controls="cf-panel"><span class="unfold-t mono">Découvrir</span><span class="unfold-ico" aria-hidden="true"><i></i><i></i></span></button>
-    </div>
-  </div>
-  <svg class="wave-bot" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L1440,0 L1440,60 C1200,100 960,20 720,70 C480,115 240,30 0,80 Z" fill="#0E0504"/></svg>
-</section>
-
-<div class="cfpanel" id="cf-panel" role="dialog" aria-modal="true" aria-label="Capofit — description" data-lenis-prevent>
-  <button class="cfpanel-close mono" type="button" data-close-panel>Fermer <span aria-hidden="true">✕</span></button>
-  <div class="cfpanel-in wrap">
-    <div class="cfpanel-head"><span class="tag tag--rot">Événement · Initiation gratuite</span><h2 class="cfpanel-title logo">CAPOFIT.</h2><p class="lead">Capoeira, fitness et préparation physique&nbsp;: un cours dynamique, musical et semi-chorégraphié.</p></div>
-    <div class="cfband-in">
-    <div class="cf-block"><p class="mono">Le principe</p><p class="h3">Fusionner capoeira, fitness et préparation physique.</p><p class="muted">La richesse gestuelle de la capoeira sert à développer différentes qualités physiques, sans perdre la dimension ludique et rythmée.</p></div>
-    <div class="cf-block"><p class="mono">Une séance</p><p class="h3">Réveil articulaire, puis enchaînements.</p><p class="muted">Mobilité d'abord, puis de vraies phrases motrices : ginga, esquives, coups de pied, déplacements, mouvements au sol, associés à des squats, pompes, gainages, mountain climbers.</p></div>
-    <div class="cf-block"><p class="mono">Progression</p><p class="h3">L'enchaînement d'abord, la vitesse ensuite.</p><ul class="cf-chips"><li class="chip">4, 6 ou 8 répétitions</li><li class="chip">2 ou 3 séries</li><li class="chip">Unilatéral ou bilatéral</li><li class="chip">Durée des maintiens</li><li class="chip">Complexité</li><li class="chip">Vitesse</li></ul></div>
-    <div class="cf-block"><p class="mono">La musique</p><p class="h3">Capoeira et techno.</p><p class="muted">Musiques de capoeira et sonorités électroniques donnent l'énergie du cours. Elle n'impose pas toujours le mouvement : certaines transitions demandent de ralentir ou de sortir du tempo.</p></div>
-    <div class="cf-block"><p class="mono">Multidirectionnel</p><p class="h3">Appuis, niveaux, orientations.</p><ul class="cf-chips"><li class="chip">Proprioception</li><li class="chip">Équilibre</li><li class="chip">Coordination</li><li class="chip">Latéralité</li><li class="chip">Agilité</li><li class="chip">Repérage spatial</li></ul></div>
-    <div class="cf-block"><p class="mono">Pour qui</p><p class="h3">Un public déjà actif.</p><p class="muted">Débutants en capoeira avec une bonne condition physique, capoeiristes qui veulent se conditionner, pratiquants de musculation, CrossFit, sports collectifs, arts martiaux ou fitness. Dans sa forme actuelle, le cours n'est pas pensé comme une reprise d'activité pour une personne très sédentaire, ni pour l'obésité : ce sont la condition physique, la mobilité et la sécurité des mouvements qui guident l'accès.</p></div>
-    <div class="cf-event">{EVENT_CARD}</div>
-    <div class="cf-cta"><a class="btn btn--ghost" href="contact.html" data-magnetic=".2">Une question ? Contact →</a><button class="btn btn--ember" type="button" data-close-panel>Réduire ↑</button></div>
-    </div>
-  </div>
-</div>
-
 
 <section class="story" id="histoire" data-screen-label="Narrative">
   <div class="st-disc"></div><div class="st-ring"></div>
@@ -227,7 +186,6 @@ home = f'''
       <article class="pcard pcard--ember"><p class="mono">Personal training</p><p class="pcard-t">un programme construit pour toi, ton niveau et tes objectifs</p></article>
       <article class="pcard pcard--blue"><p class="mono">Cours collectifs</p><p class="pcard-t">l'énergie du groupe, l'exigence du coach</p></article>
       <article class="pcard pcard--rust"><p class="mono">Fitness &amp; nutrition</p><p class="pcard-t">renforcement au poids du corps, avec un regard nutrition</p></article>
-      <a class="pcard pcard--umber" href="#capofit" data-open-band><p class="mono ember">À venir · sam. 17 oct · 11h</p><p class="mono pcard-m">Initiation gratuite Capofit : capoeira et fitness en un seul flow →</p></a>
     </div>
   </div>
   <div class="st-final"><p class="mono">Projet-D</p><p class="st-final-t" data-split="chars" data-manual>On<br>bouge.</p></div>
@@ -236,10 +194,9 @@ home = f'''
 
 <section class="offers" data-hscroll data-screen-label="Offres">
   <div class="h-track">
-    <div class="offers-intro"><p class="mono ember">Comment s'entraîner</p><h2 class="h2" data-split>Choisis ton terrain de jeu.</h2><p class="lead">Seul avec le coach ou en groupe — et un événement à venir.</p></div>
+    <div class="offers-intro"><p class="mono ember">Comment s'entraîner</p><h2 class="h2" data-split>Choisis ton terrain de jeu.</h2><p class="lead">Seul avec le coach ou en groupe.</p></div>
     <a class="ocard ocard--ember" href="coaching.html" data-cursor="Découvrir"><span class="mono">01 — Sur-mesure</span>{duo('star-a', '50% 40%', cls='circle ocard-img', data=' data-h-par')}<h3>Personal training</h3><p>Un programme construit pour toi, ton niveau et tes objectifs.</p><span class="ocard-go">→</span></a>
     <a class="ocard ocard--blue" href="collectifs.html" data-cursor="Découvrir"><span class="mono">02 — Ensemble</span>{duo('jump-sky', '52% 40%', cls='circle ocard-img', data=' data-h-par', f2=True)}<h3>Cours collectifs</h3><p>L'énergie du groupe, l'exigence du coach, en salle ou en plein air.</p><span class="ocard-go">→</span></a>
-    <a class="ocard ocard--cream" href="#capofit" data-open-band data-cursor="Réserver"><span class="mono">À venir · sam. 17 oct · 11h</span>{duo('star-b', '45% 50%', cls='circle ocard-img', data=' data-h-par', f2=True)}<h3>Initiation Capofit</h3><p>Capoeira et fitness en un seul flow. Une heure pour découvrir, gratuite, à Grand Bois.</p><span class="ocard-go">→</span></a>
   </div>
 </section>
 
@@ -256,14 +213,25 @@ home = f'''
 <section class="section bg-umber contact-compact" id="contact"><div class="wrap">
   <div class="sec-head"><h2 class="h2" data-split>On bouge&nbsp;?</h2><p class="mono ember">Contact</p></div>
   <div class="clist" data-stagger>{contact_items(CONTACT_ITEMS)}</div>
-  <div style="margin-top:clamp(22px,3vw,40px)">{contact_form()}</div>
+  <div style="margin-top:clamp(22px,3vw,40px)">{contact_form(['Personal training', 'Cours collectifs', 'Nutrition'])}</div>
 </div></section>
 '''
 write('d-sport', head('d-sport', 'Personal training, cours collectifs, fitness — Projet-D · St Pierre, La Réunion',
-                      'Personal training et cours collectifs, fitness et nutrition, au poids du corps, à St Pierre, La Réunion. Prochain événement : initiation gratuite Capofit.') + home + FOOT)
+                      'Personal training et cours collectifs, fitness et nutrition au poids du corps, à St Pierre, La Réunion.') + home + FOOT)
 
 
 # ================================================================ SERVICE TEMPLATE
+def format_card(c):
+  expanded = bool(c.get('more'))
+  cls = 'format format--expand' if expanded else 'format'
+  tabindex = ' tabindex="0"' if expanded else ''
+  details = ''
+  if expanded:
+    items = ''.join(f'<li>{item}</li>' for item in c['more'])
+    details = f'<div class="format-more"><p class="mono">{c["more_title"]}</p><ul>{items}</ul></div>'
+  return f'<div class="{cls}"{tabindex}><p class="mono ember">{c["label"]}</p><h3 class="h3">{c["title"]}</h3><p>{c["text"]}</p>{details}</div>'
+
+
 def service_page(d):
     out = page_header(d['header'])
     if d.get('statement'):
@@ -291,17 +259,15 @@ def service_page(d):
     fa = d.get('facts')
     if fa:
         head_ = f'<div class="sec-head"><h2 class="h2" data-split>{fa["title"]}</h2></div>\n  ' if fa.get('title') else ''
-        cols = ''.join(f'<div class="format"><p class="mono ember">{c["label"]}</p><h3 class="h3">{c["title"]}</h3><p>{c["text"]}</p></div>' for c in fa['cols'])
+        cols = ''.join(format_card(c) for c in fa['cols'])
         out += f'<section class="section"><div class="wrap">\n  {head_}<div class="formats" data-stagger>{cols}</div>\n</div></section>\n'
     r = d.get('rows')
-    if r:
+    if r and d.get('show_rows', True):
         rows = ''.join(
             f'<a class="plan-row" data-wa="{x["wa"]}" data-cursor="Réserver"><span class="h3">{x["a"]}</span><span class="mono plan-time">{x["b"]}</span><span class="plan-name">{x["title"]}</span><span class="mono plan-place">{x["c"]}</span><span class="ring"></span></a>'
             for x in r['items'])
         out += (f'<section class="section bg-umber" id="rows"><div class="wrap">\n  <div class="sec-head"><h2 class="h2" data-split>{r["title"]}</h2><p class="mono ember">{r["note"]}</p></div>\n'
                 f'  <div class="plan" data-stagger>{rows}</div>\n</div></section>\n')
-    if d.get('cta', True):
-        out += EVENT
     return head(d['key'], d['title'], d['desc']) + out + FOOT
 
 
@@ -310,30 +276,30 @@ SERVICES = {
         key='coaching', title='Personal training — Projet-D · St Pierre, La Réunion',
         desc='Personal training à St Pierre : bilan, programme sur-mesure, séances et suivi, au poids du corps.',
         header=dict(variant='a', shape='circle', media='jump-sky', pos='52% 32%', alt='Saut écart', shapes=('ember', 'blue'), kicker='Personal training',
-                    title='Ton rythme.<br>Ton flow.', lead='Un coach, un programme construit pour toi, en extérieur, à domicile ou en salle.',
+              title='Ton rythme.<br>Ton flow.', lead='Ton coach, un programme adapté à tes besoins, quel que soit ton niveau de forme physique ou mentale.',
                     cta=dict(label='Réserver un bilan', wa='Bonjour ! Je souhaite réserver un bilan personal training.', style='ember')),
-        statement="Un programme construit pour toi&nbsp;: au poids du corps, avec un regard nutrition.",
+        statement="Cultiver l’équilibre entre le corps, l’esprit et l’alimentation.",
         steps=dict(title='Comment ça<br>se passe.', lead='Quatre étapes. Chacune se pose sur la précédente.',
                    images=[('star-a', '50% 40%'), ('jump-coast', '48% 25%'), ('jump-sky', '52% 40%'), ('star-b', '45% 50%')], items=[
-            dict(title='Bilan', text='On fait le point : ton niveau, ton historique, tes envies. Quelques mouvements tests au poids du corps.'),
-            dict(title='Programme', text='Un plan sur-mesure qui mélange force, cardio et mouvements issus de la capoeira.'),
-            dict(title='Séances', text='Un coach rien que pour toi. Chaque mouvement corrigé, chaque séance ajustée.'),
-            dict(title='Suivi', text='On mesure tes progrès et on fait évoluer le programme. Disponible sur WhatsApp entre les séances.')]),
+          dict(title='Bilan', text='On fait le point : ton niveau, ton historique, tes envies. Tests et objectifs.'),
+            dict(title='Programme', text='Un plan sur-mesure adapté aux résultats du bilan.'),
+            dict(title='Formules', text='Une pratique construite ensemble, selon vos besoins.'),
+            dict(title='Suivi', text='On mesure vos progrès et on fait évoluer le programme. Disponible sur WhatsApp entre les séances.')]),
         facts=dict(title="Où on s'entraîne.", cols=[
             dict(label='01', title='En extérieur', text="Côte, sentiers, parcs : l'île comme salle de sport."),
-            dict(label='02', title='À domicile', text='Le coach vient à toi. Aucun matériel nécessaire.'),
-            dict(label='03', title='En salle', text='Au centre de fitness Babouk, Grand Bois.')])),
+            dict(label='02', title='À domicile', text='Le coach vient à toi. Aucun matériel nécessaire.', more_title='Pourquoi travailler à domicile&nbsp;?', more=['Flexibilité horaire', 'Un environnement familier', 'Un entraînement qui s’adapte à votre quotidien plutôt que l’inverse.'])]),
+          cta=False),
     'collectifs': dict(
         key='collectifs', title='Cours collectifs — Projet-D · St Pierre, La Réunion',
         desc='Cours collectifs à St Pierre : capoeira, circuits fitness et mobilité en groupe.',
         header=dict(variant='c', shape='round', media='jump-coast', pos='48% 22%', alt='Saut au-dessus des rochers', shapes=('blue', 'ember'), kicker='Cours collectifs',
-                    title='Ensemble,<br>plus loin.', lead="L'énergie du groupe, l'exigence du coach.",
-                    cta=dict(label='Voir le planning ↓', href='#rows', style='ghost')),
-        statement="En groupe, on se pousse, on se répond, on se surprend. Comme dans une roda&nbsp;: chacun son tour, tout le monde dans le flow.",
+                    title='Ensemble,<br>plus loin.', lead="L'énergie du groupe, l'exigence du coach."),
+        statement='En groupe, on se soutient, on se motive et on tisse des liens. Pas de compétition : chacun progresse selon ses capacités.',
         facts=dict(cols=[
-            dict(label='Niveau', title='Public sportif', text="Être à l'aise avec les mouvements au poids du corps."),
+            dict(label='Niveau', title='Tout public', text="Être à l'aise avec les mouvements au poids du corps."),
             dict(label='Durée', title='1 heure', text='Échauffement, circuits, flow, retour au calme.'),
             dict(label='À prévoir', title='Tenue souple', text="Une bouteille d'eau, des baskets ou pieds nus, et l'envie de bouger.")]),
+        show_rows=False,
         rows=dict(title='Planning.', note='Planning indicatif — confirme ta place sur WhatsApp', items=[
             dict(a='Samedi', b='11h00', title='Initiation Capofit (événement)', c='Babouk, Grand Bois', wa="Bonjour ! Je voudrais rejoindre l'initiation Capofit du samedi 11h00."),
             dict(a='Mardi', b='18h30', title='Circuit fitness', c='Plein air, St Pierre', wa='Bonjour ! Je voudrais rejoindre le cours Circuit fitness du mardi 18h30.'),
@@ -342,6 +308,28 @@ SERVICES = {
 }
 for _name, _data in SERVICES.items():
     write(_name, service_page(_data))
+
+
+# ================================================================ CAPOFIT PAGE
+capofit_body = page_header(dict(
+    variant='a', shape='circle', media='jump-coast', pos='48% 25%', alt='Entraînement en mouvement au bord de l’océan',
+    shapes=('ember', 'blue'), kicker='Capoeira · Fitness · Préparation physique',
+    title='Capoeira.<br>En flow.',
+    lead='Un cours dynamique, musical et semi-chorégraphié, entre capoeira, fitness et préparation physique.'))
+capofit_body += '''<section class="section bg-rust"><div class="wrap">
+  <div class="sec-head"><h2 class="h2" data-split>Le cours.</h2><p class="lead">La richesse gestuelle de la capoeira au service du mouvement et de la condition physique.</p></div>
+  <div class="cfband-in">
+    <div class="cf-block"><p class="mono">Le principe</p><p class="h3">Fusionner capoeira, fitness et préparation physique.</p><p class="muted">La richesse gestuelle de la capoeira sert à développer différentes qualités physiques, sans perdre la dimension ludique et rythmée.</p></div>
+    <div class="cf-block"><p class="mono">Une séance</p><p class="h3">Réveil articulaire, puis enchaînements.</p><p class="muted">Mobilité d'abord, puis de vraies phrases motrices : ginga, esquives, coups de pied, déplacements, mouvements au sol, associés à des squats, pompes, gainages et mountain climbers.</p></div>
+    <div class="cf-block"><p class="mono">Progression</p><p class="h3">L'enchaînement d'abord, la vitesse ensuite.</p><ul class="cf-chips"><li class="chip">4, 6 ou 8 répétitions</li><li class="chip">2 ou 3 séries</li><li class="chip">Unilatéral ou bilatéral</li><li class="chip">Durée des maintiens</li><li class="chip">Complexité</li><li class="chip">Vitesse</li></ul></div>
+    <div class="cf-block"><p class="mono">La musique</p><p class="h3">Capoeira et techno.</p><p class="muted">Musiques de capoeira et sonorités électroniques donnent l'énergie du cours. Elle n'impose pas toujours le mouvement : certaines transitions demandent de ralentir ou de sortir du tempo.</p></div>
+    <div class="cf-block"><p class="mono">Multidirectionnel</p><p class="h3">Appuis, niveaux, orientations.</p><ul class="cf-chips"><li class="chip">Proprioception</li><li class="chip">Équilibre</li><li class="chip">Coordination</li><li class="chip">Latéralité</li><li class="chip">Agilité</li><li class="chip">Repérage spatial</li></ul></div>
+    <div class="cf-block"><p class="mono">Pour qui</p><p class="h3">Un public déjà actif.</p><p class="muted">Débutants en capoeira avec une bonne condition physique, capoeiristes qui veulent se conditionner, pratiquants de musculation, CrossFit, sports collectifs, arts martiaux ou fitness. Dans sa forme actuelle, le cours n'est pas pensé comme une reprise d'activité pour une personne très sédentaire, ni pour l'obésité : ce sont la condition physique, la mobilité et la sécurité des mouvements qui guident l'accès.</p></div>
+  </div>
+</div></section>
+'''
+write('capofit', head('capofit', 'Capofit — Capoeira, fitness et préparation physique · Projet-D',
+                     'Capofit associe capoeira, fitness et préparation physique dans un cours dynamique, musical et multidirectionnel à Grand Bois, St Pierre.') + capofit_body + FOOT)
 
 
 # ================================================================ GALLERY TEMPLATE
@@ -430,14 +418,14 @@ def contact_page(d):
     out = page_header(d['header']) + (
         f'<section class="section contact-compact"><div class="wrap">\n  <div class="clist" data-stagger>{contact_items(d["items"])}</div>\n</div></section>\n'
         f'<section class="section bg-umber contact-compact"><div class="wrap">\n  <div class="sec-head"><h2 class="h2" data-split>{d["form_title"]}</h2><p class="mono ember">{d["form_note"]}</p></div>\n'
-        f'  {contact_form(d["interests"])}\n</div></section>\n') + EVENT
+        f'  {contact_form(d["interests"])}\n</div></section>\n')
     return head(d['key'], d['page_title'], d['desc']) + out + FOOT
 
 
 write('contact', contact_page(dict(
     key='contact', page_title='Contact — Projet-D · St Pierre, La Réunion', desc='Contacter Projet-D : WhatsApp et email. Centre de fitness Babouk, Grand Bois, St Pierre.',
     header=dict(variant='a', shape='circle', media='star-b', pos='42% 50%', alt='Équilibre sur une main', shapes=('blue', 'ember'), kicker='Contact',
-                title='On bouge&nbsp;?', lead="Une question, une séance d'essai, l'initiation du 17 octobre : écris-moi.", cta=dict(label='WhatsApp', wa='Bonjour !', style='ember')),
+                title='On bouge&nbsp;?', lead="Une question, une séance d'essai : écris-moi.", cta=dict(label='WhatsApp', wa='Bonjour !', style='ember')),
     items=CONTACT_ITEMS, interests=INTERESTS, form_title='Message express.', form_note='Le formulaire prépare ton message WhatsApp')))
 
 print('ok — built into', OUT)

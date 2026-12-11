@@ -8,7 +8,8 @@
   /* ---------- hero video guard: plays it, shows a ▶ if autoplay is blocked, and falls back to a
      JPEG frame sequence in browsers without a working video demuxer (VS Code's). ?debug shows a panel. ---------- */
   (function videoGuard() {
-    const v = $('.hero-video'); if (!v) return;
+    const videos = $$('.hero-video'); if (!videos.length) return;
+    const v = videos[0];
     const dbg = /[?&]debug/.test(location.search), info = []; let panel;
     if (dbg) {
       panel = document.createElement('pre');
@@ -21,36 +22,87 @@
     log('canPlay webm: "' + v.canPlayType('video/webm; codecs="vp9"') + '"  mp4: "' + v.canPlayType('video/mp4; codecs="avc1.42E01E"') + '"');
     ['loadstart', 'loadedmetadata', 'canplay', 'playing', 'pause', 'stalled', 'error', 'abort'].forEach((ev) =>
       v.addEventListener(ev, () => log(ev + ' rs=' + v.readyState + ' ns=' + v.networkState + (v.error ? ' ERR ' + v.error.code + ' ' + v.error.message : '') + ' src=' + v.currentSrc)));
+    videos.forEach((video) => { video.muted = true; video.defaultMuted = true; video.playsInline = true; });
+    const mirrors = $$('.hero-video-mirror');
+    const mirrorContexts = mirrors.map((canvas) => canvas.getContext('2d', { alpha: false }));
+    const resizeMirrors = () => mirrors.forEach((canvas) => {
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(240 / Math.max(rect.width, 1), 320 / Math.max(rect.height, 1));
+      canvas.width = Math.max(1, Math.round(rect.width * scale));
+      canvas.height = Math.max(1, Math.round(rect.height * scale));
+    });
+    resizeMirrors();
+    addEventListener('resize', resizeMirrors, { passive: true });
+    let lastVideoTime = -1;
+    const drawMirrors = () => {
+      if (fb) return;
+      if (v.readyState >= 2 && v.currentTime !== lastVideoTime) {
+        mirrors.forEach((canvas, index) => {
+          const context = mirrorContexts[index];
+          if (!context || !v.videoWidth || !canvas.width || !canvas.height) return;
+          const scale = Math.max(canvas.width / v.videoWidth, canvas.height / v.videoHeight);
+          const sourceWidth = canvas.width / scale, sourceHeight = canvas.height / scale;
+          context.drawImage(v, (v.videoWidth - sourceWidth) / 2, (v.videoHeight - sourceHeight) / 2, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height);
+        });
+        lastVideoTime = v.currentTime;
+      }
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(drawMirrors);
+      else requestAnimationFrame(drawMirrors);
+    };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(drawMirrors);
+    else requestAnimationFrame(drawMirrors);
+    const playVideos = () => Promise.all(videos.map((video) => video.play()));
     const showBtn = () => {
       if ($('.hero-play')) return;
       const b = document.createElement('button');
       b.className = 'hero-play mono'; b.type = 'button'; b.textContent = '▶ Lecture';
-      b.addEventListener('click', () => v.play().then(() => b.remove()).catch((e) => log('click play failed: ' + e.name)));
+      b.addEventListener('click', () => playVideos().then(() => b.remove()).catch((e) => log('click play failed: ' + e.name)));
       (v.closest('.hero') || document.body).appendChild(b);
     };
-    const p = v.play();
+    const p = playVideos();
     p && p.then(() => log('play() ok')).catch((e) => { log('play() blocked: ' + e.name); if (e.name === 'NotAllowedError') showBtn(); });
     let fb = false;
     const useFrames = () => {
       if (fb) return; fb = true;
-      const img = $('.hero-media img'); if (!img) return;
+      const imgs = $$('.hero-poster'); if (!imgs.length) return;
       log('video unavailable -> frame sequence fallback');
-      v.style.display = 'none';
-      const N = 143, frames = [];
-      for (let k = 1; k <= N; k++) { const im = new Image(); im.src = 'assets/video/frames/f' + String(k).padStart(3, '0') + '.jpg'; frames.push(im); }
-      let idx = 0, last = 0;
+      videos.forEach((video) => { video.style.display = 'none'; });
+      mirrors.forEach((canvas) => { canvas.style.display = 'none'; });
+      const frameCount = 1660, frameBuffer = new Map(), loading = new Set();
+      let frameIndex = 0, loadIndex = 0, last = 0;
+      const preloadFrames = () => {
+        while (frameBuffer.size + loading.size < 4) {
+          const index = loadIndex;
+          const number = index + 1;
+          loadIndex = (loadIndex + 1) % frameCount;
+          loading.add(index);
+          const frame = new Image();
+          frame.onload = () => { loading.delete(index); frameBuffer.set(index, frame); preloadFrames(); };
+          frame.onerror = () => { loading.delete(index); preloadFrames(); };
+          frame.src = 'assets/video/capofit-hero-frames-30/frame-' + String(number).padStart(4, '0') + '.jpg';
+        }
+      };
+      preloadFrames();
       const tick = (t) => {
-        if (t - last >= 100) { const f = frames[idx % N]; if (f.complete && f.naturalWidth) { img.src = f.src; idx++; last = t; } }
+        if (t - last >= 1000 / 30) {
+          const frame = frameBuffer.get(frameIndex);
+          if (frame && frame.complete && frame.naturalWidth) {
+            imgs.forEach((img) => { img.src = frame.src; });
+            frameBuffer.delete(frameIndex);
+            frameIndex = (frameIndex + 1) % frameCount;
+            last = t;
+            preloadFrames();
+          }
+        }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
-    v.addEventListener('error', (e) => { if (e.target !== v && e.target === v.querySelector('source:last-of-type')) useFrames(); }, true);
-    setTimeout(() => { if (v.error || v.networkState === 3) useFrames(); }, 1500);
+    videos.forEach((video) => video.addEventListener('error', useFrames));
+    setTimeout(() => { if (videos.every((video) => video.error || video.networkState === 3)) useFrames(); }, 1500);
     setTimeout(() => {
-      if (!v.paused && v.currentTime > 0) return;
-      if (v.paused && !fb) showBtn();
-      if (v.readyState < 2) useFrames();
+      if (videos.every((video) => !video.paused && video.currentTime > 0)) return;
+      if (!fb) showBtn();
     }, 6000);
   })();
 
@@ -104,7 +156,7 @@
     const tag = $('.hero-tag, .phead-kicker', head), tl = gsap.timeline();
     tl.fromTo(shapes, { scale: 0 }, { scale: 1, duration: 1.6, ease: 'elastic.out(1,.55)', stagger: 0.09 }, 0);
     if (head.classList.contains('hero')) {
-      const media = $('.hero-media', head), imgs = $$('img, video', media);
+      const media = $('.hero-media', head), imgs = $$('img, video, canvas', media);
       tl.fromTo(media, { clipPath: 'circle(0% at 50% 100%)' }, { clipPath: 'circle(150% at 50% 100%)', duration: 1.9, ease: 'expo.inOut' }, 0)
         .fromTo(imgs, { scale: 1.35 }, { scale: 1.06, duration: 2.6, ease: 'expo.out' }, 0.2);
       if (title) {
@@ -134,7 +186,7 @@
       else { img = $('.phead-img', head); img && gsap.set(img, { scale: 0 }); }
       /* scroll-out: the header breathes away */
       const st = { trigger: head, start: 'top top', end: 'bottom top', scrub: true };
-      if (isHero) gsap.to($$('.hero-media img, .hero-video', head), { yPercent: 14, ease: 'none', scrollTrigger: st });
+      if (isHero) gsap.to($$('.hero-media img, .hero-media canvas, .hero-video', head), { yPercent: 14, ease: 'none', scrollTrigger: st });
       img && gsap.to(img, { yPercent: -18, ease: 'none', scrollTrigger: st });
       title && gsap.to(title, { yPercent: isHero ? -30 : 20, ease: 'none', scrollTrigger: st });
       shapes.forEach((s, i) => gsap.to(s, { y: () => (i % 2 ? -1 : 1) * innerHeight * 0.25, rotation: i % 2 ? 40 : -40, ease: 'none', scrollTrigger: { ...st, invalidateOnRefresh: true } }));
@@ -334,7 +386,6 @@
       .to(photo, { x: 0, y: 0, scale: 1, width: '100%', duration: 1.2, ease: 'expo.inOut' }, 6)
       .to(sq.words, { yPercent: 0, stagger: 0.06, duration: 0.8, ease: 'power4.out' }, 6.4)
       .fromTo(cards.slice(0, 3), { yPercent: 160, autoAlpha: 0, rotation: (i) => [-8, 6, -5][i] }, { yPercent: 0, autoAlpha: 1, rotation: 0, stagger: 0.38, duration: 0.9, ease: 'back.out(1.1)' }, 7)
-      .fromTo(cards[3], { yPercent: 160, autoAlpha: 0, rotation: 6 }, { yPercent: 0, autoAlpha: 1, rotation: 0, duration: 0.9, ease: 'back.out(1.1)' }, 8.3)
       .fromTo('.st-final', { yPercent: 100 }, { yPercent: 0, duration: 1, ease: 'expo.inOut' }, 9.3)
       .to(sf.chars, { yPercent: 0, stagger: 0.04, duration: 0.8, ease: 'power4.out' }, 9.9)
       .fromTo('.st-final .mono', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 10.2)
